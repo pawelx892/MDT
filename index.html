@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8" />
+<title>MDT - Mandaty i Aresztowania</title>
+<style>
+  body { background: #222; color: white; font-family: Arial, sans-serif; padding: 20px; }
+  input, button { padding: 8px; margin: 5px 0; width: 100%; box-sizing: border-box; border-radius: 3px; border: none; }
+  button { cursor: pointer; }
+  .btn-blue { background-color: #2a5cff; color: white; }
+  nav { margin: 20px 0; }
+  nav button { margin-right: 10px; width: auto; padding: 8px 15px; }
+  .tab { display: none; }
+  .tab.active { display: block; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; color: white; }
+  th, td { border: 1px solid #555; padding: 8px; text-align: left; }
+  th { background-color: #444; }
+</style>
+</head>
+<body>
+
+<h1>Mobile Data Terminal</h1>
+
+<nav>
+  <button class="btn-blue" id="tab-mandaty-btn">Mandaty</button>
+  <button class="btn-blue" id="tab-aresztowania-btn">Aresztowania</button>
+</nav>
+
+<!-- Mandaty -->
+<div id="tab-mandaty" class="tab active">
+  <h2>Dodaj mandat</h2>
+  <form id="mandaty-form">
+    <input id="mandaty-data" type="date" required />
+    <input id="mandaty-kwota" type="number" placeholder="Kwota" required />
+    <input id="mandaty-powod" placeholder="Powód" required />
+    <input id="mandaty-funkcjonariusz" placeholder="Funkcjonariusz" required />
+    <input id="mandaty-status" placeholder="Status" />
+    <input id="mandaty-ukarany" placeholder="Ukarany" />
+    <button type="submit" class="btn-blue">Dodaj mandat</button>
+  </form>
+
+  <h2>Lista mandatów</h2>
+  <table>
+    <thead>
+      <tr><th>Data</th><th>Kwota</th><th>Powód</th><th>Funkcjonariusz</th><th>Status</th><th>Ukarany</th></tr>
+    </thead>
+    <tbody id="mandaty-lista"></tbody>
+  </table>
+</div>
+
+<!-- Aresztowania -->
+<div id="tab-aresztowania" class="tab">
+  <h2>Dodaj aresztowanie</h2>
+  <form id="aresztowania-form">
+    <input id="aresztowania-data" type="date" required />
+    <input id="aresztowania-powod" placeholder="Powód" required />
+    <input id="aresztowania-funkcjonariusz" placeholder="Funkcjonariusz" required />
+    <input id="aresztowania-status" placeholder="Status" />
+    <input id="aresztowania-zatrzymany" placeholder="Zatrzymany" />
+    <button type="submit" class="btn-blue">Dodaj aresztowanie</button>
+  </form>
+
+  <h2>Lista aresztowań</h2>
+  <table>
+    <thead>
+      <tr><th>Data</th><th>Powód</th><th>Funkcjonariusz</th><th>Status</th><th>Zatrzymany</th></tr>
+    </thead>
+    <tbody id="aresztowania-lista"></tbody>
+  </table>
+</div>
+
+<script>
+  const tabMandatyBtn = document.getElementById('tab-mandaty-btn');
+  const tabAresztowaniaBtn = document.getElementById('tab-aresztowania-btn');
+  const tabMandaty = document.getElementById('tab-mandaty');
+  const tabAresztowania = document.getElementById('tab-aresztowania');
+
+  const mandatyForm = document.getElementById('mandaty-form');
+  const aresztowaniaForm = document.getElementById('aresztowania-form');
+
+  const mandatyLista = document.getElementById('mandaty-lista');
+  const aresztowaniaLista = document.getElementById('aresztowania-lista');
+
+  // Przełączanie zakładek
+  tabMandatyBtn.onclick = () => {
+    tabMandaty.classList.add('active');
+    tabAresztowania.classList.remove('active');
+  };
+  tabAresztowaniaBtn.onclick = () => {
+    tabAresztowania.classList.add('active');
+    tabMandaty.classList.remove('active');
+  };
+
+  // Pobierz mandaty z localStorage
+  function getMandaty() {
+    const m = localStorage.getItem('mandaty');
+    return m ? JSON.parse(m) : [];
+  }
+
+  // Zapisz mandaty do localStorage
+  function saveMandaty(mandaty) {
+    localStorage.setItem('mandaty', JSON.stringify(mandaty));
+  }
+
+  // Pobierz aresztowania z localStorage
+  function getAresztowania() {
+    const a = localStorage.getItem('aresztowania');
+    return a ? JSON.parse(a) : [];
+  }
+
+  // Zapisz aresztowania do localStorage
+  function saveAresztowania(aresztowania) {
+    localStorage.setItem('aresztowania', JSON.stringify(aresztowania));
+  }
+
+  // Renderuj mandaty w tabeli
+  function renderMandaty() {
+    const mandaty = getMandaty();
+    mandatyLista.innerHTML = '';
+    mandaty.forEach(m => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${m.data}</td>
+        <td>${m.kwota}</td>
+        <td>${m.powod}</td>
+        <td>${m.funkcjonariusz}</td>
+        <td>${m.status}</td>
+        <td>${m.ukarany}</td>
+      `;
+      mandatyLista.appendChild(tr);
+    });
+  }
+
+  // Renderuj aresztowania w tabeli
+  function renderAresztowania() {
+    const aresztowania = getAresztowania();
+    aresztowaniaLista.innerHTML = '';
+    aresztowania.forEach(a => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${a.data}</td>
+        <td>${a.powod}</td>
+        <td>${a.funkcjonariusz}</td>
+        <td>${a.status}</td>
+        <td>${a.zatrzymany}</td>
+      `;
+      aresztowaniaLista.appendChild(tr);
+    });
+  }
+
+  // Obsługa dodawania mandatu
+  mandatyForm.onsubmit = (e) => {
+    e.preventDefault();
+    const data = document.getElementById('mandaty-data').value;
+    const kwota = document.getElementById('mandaty-kwota').value;
+    const powod = document.getElementById('mandaty-powod').value.trim();
+    const funkcjonariusz = document.getElementById('mandaty-funkcjonariusz').value.trim();
+    const status = document.getElementById('mandaty-status').value.trim();
+    const ukarany = document.getElementById('mandaty-ukarany').value.trim();
+
+    if (!data || !kwota || !powod || !funkcjonariusz) {
+      alert('Proszę wypełnić pola: data, kwota, powód i funkcjonariusz.');
+      return;
+    }
+
+    const mandaty = getMandaty();
+    mandaty.push({ data, kwota, powod, funkcjonariusz, status, ukarany });
+    saveMandaty(mandaty);
+    renderMandaty();
+    mandatyForm.reset();
+  };
+
+  // Obsługa dodawania aresztowania
+  aresztowaniaForm.onsubmit = (e) => {
+    e.preventDefault();
+    const data = document.getElementById('aresztowania-data').value;
+    const powod = document.getElementById('aresztowania-powod').value.trim();
+    const funkcjonariusz = document.getElementById('aresztowania-funkcjonariusz').value.trim();
+    const status = document.getElementById('aresztowania-status').value.trim();
+    const zatrzymany = document.getElementById('aresztowania-zatrzymany').value.trim();
+
+    if (!data || !powod || !funkcjonariusz) {
+      alert('Proszę wypełnić pola: data, powód i funkcjonariusz.');
+      return;
+    }
+
+    const aresztowania = getAresztowania();
+    aresztowania.push({ data, powod, funkcjonariusz, status, zatrzymany });
+    saveAresztowania(aresztowania);
+    renderAresztowania();
+    aresztowaniaForm.reset();
+  };
+
+  // Przy pierwszym załadowaniu strony renderuj listy
+  renderMandaty();
+  renderAresztowania();
+</script>
+
+</body>
+</html>
